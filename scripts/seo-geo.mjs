@@ -8509,7 +8509,7 @@ const EDITORIAL_OVERRIDES = {
         `Microsoft Authenticator is Limited in China — no push verification, OTP only, and it often fails outright on mainland Android without Google services. Availability: ${availability}.`,
       ),
     lede: (availability, names) =>
-      `<strong>Quick answer:</strong> <strong>Microsoft Authenticator is Limited in mainland China</strong> — usable, but functionally constrained. Mainland Android users typically need OEM app stores (vivo, OPPO, Samsung, and similar), and push-notification verification does not work; only manual one-time passwords (OTP) remain. To keep the app usable, add the account in the app and enter its verification code at sign-in — codes are generated on the device and refresh every 30 seconds, so they work without push or Google services. When both the business and target users are in mainland China, Chinaready currently lists <strong>${escapeHtml(names.slice(0, 2).join(", ") || "Ningdun 2FA (宁盾), Authenticator (双重认证密码管理器)")}</strong> as localized 2FA options on this alternatives page. Availability in China: <strong>${escapeHtml(availability)}</strong>.`,
+      `<strong>Quick answer:</strong> <strong>Microsoft Authenticator is Limited in mainland China</strong> — usable, but functionally constrained. Mainland Android users typically need OEM app stores (Lenovo, Oppo, and Samsung — the documented list), and push-notification verification does not work; only manual one-time passwords (OTP) remain. To keep the app usable, add the account in the app and enter its verification code at sign-in — codes are generated on the device and refresh every 30 seconds, so they work without push or Google services. When both the business and target users are in mainland China, Chinaready currently lists <strong>${escapeHtml(names.slice(0, 2).join(", ") || "Ningdun 2FA (宁盾), Authenticator (双重认证密码管理器)")}</strong> as localized 2FA options on this alternatives page. Availability in China: <strong>${escapeHtml(availability)}</strong>.`,
     guidanceTitle: "Localized 2FA options instead of Microsoft Authenticator",
     sectionTitle: "Mapped Chinaready candidates",
     preferResearchCandidates: true,
@@ -8518,7 +8518,7 @@ const EDITORIAL_OVERRIDES = {
     guidanceHtml: `
         <p><strong>Microsoft Authenticator is Limited in mainland China.</strong> The app can still be used, but the practical experience is constrained:</p>
         <ul>
-          <li><strong>Android distribution:</strong> mainland Android users typically need to install it from OEM stores such as vivo, OPPO, and Samsung — not Google Play. On Huawei phones, check AppGallery first: Microsoft's official China store list covers Lenovo, Oppo, and Samsung — not Huawei — and HarmonyOS NEXT devices cannot run Android apps.</li>
+          <li><strong>Android distribution:</strong> mainland Android users typically need to install it from OEM stores such as Lenovo, Oppo, and Samsung — not Google Play. On Huawei phones, check AppGallery first: Microsoft's official China store list covers Lenovo, Oppo, and Samsung — not Huawei — and HarmonyOS NEXT devices cannot run Android apps.</li>
           <li><strong>No push verification:</strong> network and platform limits block push-notification approval. Users can only enter a one-time password (OTP) manually.</li>
         </ul>
         <p><strong>Reason:</strong> mainland devices generally lack Google Play services, so push notifications and other features that depend on those services are blocked.</p>
@@ -8560,7 +8560,7 @@ const EDITORIAL_OVERRIDES = {
     faq: (availability, namesText) => [
       {
         question: "Does Microsoft Authenticator work in China?",
-        answer: `Yes, with limits. Chinaready labels Microsoft Authenticator as ${availability}. Mainland Android users typically install it from OEM stores such as vivo, OPPO, and Samsung. Push-notification verification does not work; only manual one-time passwords (OTP) remain.`,
+        answer: `Yes, with limits. Chinaready labels Microsoft Authenticator as ${availability}. Mainland Android users typically install it from OEM stores such as Lenovo, Oppo, and Samsung. Push-notification verification does not work; only manual one-time passwords (OTP) remain.`,
       },
       {
         question: "Why is Microsoft Authenticator push notification blocked in China?",
