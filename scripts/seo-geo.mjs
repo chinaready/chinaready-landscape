@@ -8509,7 +8509,7 @@ const EDITORIAL_OVERRIDES = {
         `Microsoft Authenticator is Limited in China — no push verification, OTP only, and it often fails outright on mainland Android without Google services. Availability: ${availability}.`,
       ),
     lede: (availability, names) =>
-      `<strong>Quick answer:</strong> <strong>Microsoft Authenticator is Limited in mainland China</strong> — usable, but functionally constrained. Mainland Android users typically need OEM app stores (vivo, OPPO, Samsung, and similar), and push-notification verification does not work; only manual one-time passwords (OTP) remain. When both the business and target users are in mainland China, Chinaready currently lists <strong>${escapeHtml(names.slice(0, 2).join(", ") || "Ningdun 2FA (宁盾), Authenticator (双重认证密码管理器)")}</strong> as localized 2FA options on this alternatives page. Availability in China: <strong>${escapeHtml(availability)}</strong>.`,
+      `<strong>Quick answer:</strong> <strong>Microsoft Authenticator is Limited in mainland China</strong> — usable, but functionally constrained. Mainland Android users typically need OEM app stores (Lenovo, Oppo, and Samsung — the documented list), and push-notification verification does not work; only manual one-time passwords (OTP) remain. To keep the app usable, add the account in the app and enter its verification code at sign-in — codes are generated on the device and refresh every 30 seconds, so they work without push or Google services. When both the business and target users are in mainland China, Chinaready currently lists <strong>${escapeHtml(names.slice(0, 2).join(", ") || "Ningdun 2FA (宁盾), Authenticator (双重认证密码管理器)")}</strong> as localized 2FA options on this alternatives page. Availability in China: <strong>${escapeHtml(availability)}</strong>.`,
     guidanceTitle: "Localized 2FA options instead of Microsoft Authenticator",
     sectionTitle: "Mapped Chinaready candidates",
     preferResearchCandidates: true,
@@ -8518,10 +8518,13 @@ const EDITORIAL_OVERRIDES = {
     guidanceHtml: `
         <p><strong>Microsoft Authenticator is Limited in mainland China.</strong> The app can still be used, but the practical experience is constrained:</p>
         <ul>
-          <li><strong>Android distribution:</strong> mainland Android users typically need to install it from OEM stores such as vivo, OPPO, and Samsung — not Google Play.</li>
+          <li><strong>Android distribution:</strong> mainland Android users typically need to install it from OEM stores such as Lenovo, Oppo, and Samsung — not Google Play. On Huawei phones, check AppGallery first: Microsoft's official China store list covers Lenovo, Oppo, and Samsung — not Huawei — and HarmonyOS NEXT devices cannot run Android apps.</li>
           <li><strong>No push verification:</strong> network and platform limits block push-notification approval. Users can only enter a one-time password (OTP) manually.</li>
         </ul>
         <p><strong>Reason:</strong> mainland devices generally lack Google Play services, so push notifications and other features that depend on those services are blocked.</p>
+        <h3>Using Microsoft Authenticator without push notifications</h3>
+        <p>Microsoft's China guidance is to use the app in verification-code mode: at Microsoft Entra ID sign-in, choose verification-code entry instead of push approval — open the app, read the code, and type it at the prompt. Codes are generated on the device and are valid for 30 seconds, so this path does not depend on push delivery or Google services. For work or school accounts, an IT admin must enable the verification-code method (software OATH tokens) in the Microsoft Entra authentication methods policy first. If a code is rejected, re-check the device clock and time zone, then remove and re-add the account.</p>
+        <p>If the real need is a pure TOTP app rather than an enterprise MFA platform, also read Chinaready's <a href="/alternatives/google-authenticator">Google Authenticator in China</a> page.</p>
         <p>If both your business and your target users are in mainland China, prefer a localized 2FA product rather than relying on Microsoft Authenticator as the default second factor.</p>
         <h3>Domestic 2FA options commonly evaluated instead</h3>
         <div class="cr-alt-table-scroll">
@@ -8551,17 +8554,33 @@ const EDITORIAL_OVERRIDES = {
         <ul>
           <li><strong>Enterprise / office-stack MFA:</strong> start with Ningdun 2FA (宁盾) when you need app, mini-program, or SMS tokens and WeCom / Feishu / HarmonyOS coverage.</li>
           <li><strong>Authenticator-app replacement:</strong> evaluate Authenticator (双重认证密码管理器) when users need a TOTP app that backs up to iCloud and works with Microsoft and other mainstream services.</li>
+          <li><strong>Backup and migration:</strong> Microsoft does not back up work or school account credentials — only the account name is saved — so plan re-enrollment for Entra ID accounts on every device change. Personal and third-party TOTP accounts back up to iCloud on iOS; on Android the channel is a Microsoft personal account today, with Google One becoming the required channel from January 2027, which matters on Google-free mainland devices.</li>
         </ul>
         <p>These candidates appear on the Microsoft Authenticator alternatives page only — Chinaready does <strong>not</strong> add Ningdun 2FA or Authenticator (双重认证密码管理器) as Landscape map product entries. Confirm device distribution, token type, and compliance before production adoption.</p>`,
     faq: (availability, namesText) => [
       {
         question: "Does Microsoft Authenticator work in China?",
-        answer: `Yes, with limits. Chinaready labels Microsoft Authenticator as ${availability}. Mainland Android users typically install it from OEM stores such as vivo, OPPO, and Samsung. Push-notification verification does not work; only manual one-time passwords (OTP) remain.`,
+        answer: `Yes, with limits. Chinaready labels Microsoft Authenticator as ${availability}. Mainland Android users typically install it from OEM stores such as Lenovo, Oppo, and Samsung. Push-notification verification does not work; only manual one-time passwords (OTP) remain.`,
       },
       {
         question: "Why is Microsoft Authenticator push notification blocked in China?",
         answer:
           "Mainland Android devices generally lack Google Play services. Microsoft Authenticator push approval depends on those services, so push is blocked and users fall back to entering an OTP manually.",
+      },
+      {
+        question: "How do I use Microsoft Authenticator in China without push notifications?",
+        answer:
+          "Use verification-code mode: at sign-in, choose verification-code entry instead of push approval, open the app, read the code, and type it at the prompt. Codes are generated on the device and are valid for 30 seconds, so they work without push or Google services. For work or school accounts, an IT admin must first enable the verification-code method (software OATH tokens) in the Microsoft Entra authentication methods policy. If codes fail, re-check the device clock and time zone, then remove and re-add the account.",
+      },
+      {
+        question: "Can I back up or move my Microsoft Authenticator accounts in China?",
+        answer:
+          "Only partially. Work and school account credentials are not backed up at all — only the account name is saved, and the account must be re-registered on a new device. Personal and third-party TOTP accounts can be cloud-backed-up: to iCloud on iOS, and on Android through a Microsoft personal account today, with Google One becoming the required channel from January 2027. Backups restore only to the same device type, so on Google-free mainland Android plan manual re-enrollment or a 2FA app with local backup.",
+      },
+      {
+        question: "Can I install Microsoft Authenticator on a Huawei or HarmonyOS phone in China?",
+        answer:
+          "Not from Microsoft's official China channels: the documented store list is Lenovo, Oppo, and Samsung on Android plus the Apple App Store on iOS, with no Huawei AppGallery listing. HarmonyOS NEXT removes the Android compatibility layer entirely, so the Android build of the app cannot run on it. Check AppGallery directly for a current listing before assuming availability on Huawei hardware.",
       },
       {
         question: "What are the best China alternatives to Microsoft Authenticator?",
