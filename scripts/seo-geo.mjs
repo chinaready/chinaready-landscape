@@ -9226,7 +9226,7 @@ function renderSharedHeader({ activeNav = "" } = {}) {
   return `<header class="cr-site-header">
     <div class="cr-site-header-inner">
       <a class="cr-site-logo" href="/" aria-label="Go to Explore page">
-        <img src="/images/chinaready-landscape-logo.svg" alt="Chinaready Landscape" width="auto" height="44" />
+        <img src="/images/chinaready-landscape-logo.svg" alt="Chinaready Landscape" width="268" height="44" />
       </a>
       <nav class="cr-site-nav" aria-label="Primary">
         ${link("explore", "/", "Explore")}
@@ -9418,6 +9418,30 @@ function analogPageDescription(group, availability, names, uncertain) {
   );
 }
 
+// One bump per content change of any non-hashed /assets/chinaready-* file: they are
+// served immutable (1y) via _headers, so the URL must change for updates to propagate.
+const ASSET_VERSION = "20261206-lcp-cache";
+
+let inlineAltCssCache = null;
+function renderInlineAltCss() {
+  if (inlineAltCssCache === null) {
+    const landscape = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../assets/chinaready-landscape.css"),
+      "utf8",
+    );
+    const alternatives = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../assets/chinaready-alternatives.css"),
+      "utf8",
+    );
+    const merged = `${landscape}\n${alternatives}`;
+    if (/`|\$\{|<\/style/i.test(merged)) {
+      throw new Error("Chinaready CSS must stay free of backticks, ${, and </style> to be inlined");
+    }
+    inlineAltCssCache = merged;
+  }
+  return inlineAltCssCache;
+}
+
 function pageShell({
   title,
   description,
@@ -9457,9 +9481,9 @@ function pageShell({
   const pageTitle = ensureBrandedPageTitle(title);
   const allLd = [...jsonLd, ...(breadcrumbLd ? [breadcrumbLd] : [])];
   const searchScript = includeSearchScript
-    ? `<script defer src="/assets/chinaready-alternatives-search.js"></script>
-  <script defer src="/assets/chinaready-webmcp.js"></script>`
-    : `<script defer src="/assets/chinaready-webmcp.js"></script>`;
+    ? `<script defer src="/assets/chinaready-alternatives-search.js?v=${ASSET_VERSION}"></script>
+  <script defer src="/assets/chinaready-webmcp.js?v=${ASSET_VERSION}"></script>`
+    : `<script defer src="/assets/chinaready-webmcp.js?v=${ASSET_VERSION}"></script>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -9486,8 +9510,7 @@ function pageShell({
   <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48" />
   <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-  <link rel="stylesheet" href="/assets/chinaready-landscape.css" />
-  <link rel="stylesheet" href="/assets/chinaready-alternatives.css" />
+  <style id="cr-inline-alt-css">${renderInlineAltCss()}</style>
 ${agentDiscoveryLinks()}
   ${allLd.map((block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`).join("\n  ")}
   ${googleTagSnippet()}
@@ -10176,6 +10199,38 @@ function renderCloudflareHeaders() {
 
 /auth.md
   Content-Type: text/markdown; charset=utf-8
+
+# LCP cache policy. Hashed landscape2 bundles and versioned chinaready-* assets
+# (?v= in every referencing page) are immutable for a year; HTML stays fresh at the
+# edge for a day via s-maxage while browsers keep revalidating (max-age=0).
+# Non-versioned chinaready-* files under /assets must never change content in place —
+# bump ASSET_VERSION in this script and the ?v= references move to a new cache key.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/
+  Cache-Control: public, s-maxage=86400, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, s-maxage=86400, max-age=0, must-revalidate
+
+/alternatives
+  Cache-Control: public, s-maxage=86400, max-age=0, must-revalidate
+
+/alternatives/*
+  Cache-Control: public, s-maxage=86400, max-age=0, must-revalidate
+
+/guide
+  Cache-Control: public, s-maxage=86400, max-age=0, must-revalidate
+
+/guide.html
+  Cache-Control: public, s-maxage=86400, max-age=0, must-revalidate
+
+/404.html
+  Cache-Control: public, max-age=0, must-revalidate
 `;
 }
 
@@ -10961,6 +11016,15 @@ function enhanceIndexHtml(indexHtml, groups) {
   // Discover hashed landscape2 assets before the large inline baseDS blocks parser progress.
   const moduleMatch = html.match(/src="(\.\/assets\/index-[^"]+\.js)"/);
   const cssMatch = html.match(/href="(\.\/assets\/index-[^"]+\.css)"/);
+  // landscape2 emits its own CSS preload ahead of <meta charset>; strip it so the
+  // charset stays the first element in <head> and the hint block below is the single copy.
+  if (cssMatch) {
+    const cssPreloadPattern = new RegExp(
+      `\\s*<link rel="preload" href="${cssMatch[1].replace(/[.\\/]/g, "\\$&")}" as="style" crossorigin>`,
+      "g",
+    );
+    html = html.replace(cssPreloadPattern, "");
+  }
   const earlyHints = [];
   if (cssMatch) {
     earlyHints.push(
@@ -10977,7 +11041,14 @@ function enhanceIndexHtml(indexHtml, groups) {
   );
   if (earlyHints.length && html.includes('<meta charset="UTF-8" />')) {
     const hintBlock = earlyHints.map((line) => `        ${line}`).join("\n");
-    if (!html.includes('rel="modulepreload"') && !html.includes('chinaready-landscape-logo.svg" as="image"')) {
+    const hasCssPreload = cssMatch
+      ? html.includes(`<link rel="preload" href="${cssMatch[1]}" as="style" crossorigin>`)
+      : true;
+    const hasModulePreload = moduleMatch
+      ? html.includes(`<link rel="modulepreload" href="${moduleMatch[1]}" crossorigin>`)
+      : true;
+    const hasLogoPreload = html.includes('chinaready-landscape-logo.svg" as="image"');
+    if (!hasCssPreload || !hasModulePreload || !hasLogoPreload) {
       html = html.replace(
         '<meta charset="UTF-8" />',
         `<meta charset="UTF-8" />\n${hintBlock}`,
@@ -11117,7 +11188,7 @@ function enhanceIndexHtml(indexHtml, groups) {
   if (!html.includes("chinaready-webmcp.js")) {
     html = html.replace(
       "</body>",
-      `  <script defer src="assets/chinaready-webmcp.js"></script>\n</body>`,
+      `  <script defer src="assets/chinaready-webmcp.js?v=${ASSET_VERSION}"></script>\n</body>`,
     );
   }
 

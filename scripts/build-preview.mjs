@@ -278,15 +278,21 @@ if (/<\/script>\s*window\.statsDS/.test(index)) {
   throw new Error("Search-tag hydration closed the landscape2 data script early; window.statsDS leaked into HTML");
 }
 
-// Prefer WOFF with font-display:swap on generated landscape2 CSS (Orbitron @font-face).
+// Prefer WOFF with font-display:swap on generated landscape2 CSS (Orbitron @font-face,
+// used by the quiz route). Browsers download the first supported src, so a ttf-first
+// list forces the ~2x larger TrueType file; reorder to woff-first.
 for (const file of fs.readdirSync(path.join(buildDir, "assets"))) {
   if (!/^index-.*\.css$/.test(file)) continue;
   const cssPath = path.join(buildDir, "assets", file);
   let css = fs.readFileSync(cssPath, "utf8");
   if (css.includes("@font-face") && !css.includes("font-display")) {
     css = css.replace(/@font-face\s*\{/g, "@font-face{font-display:swap;");
-    fs.writeFileSync(cssPath, css);
   }
+  css = css.replace(
+    /url\(([^)]*\.ttf)\)\s*format\("truetype"\)\s*,\s*url\(([^)]*\.woff)\)\s*format\("woff"\)/g,
+    'url($2) format("woff"),url($1) format("truetype")',
+  );
+  fs.writeFileSync(cssPath, css);
 }
 
 const cacheBust = "20260720-seo-geo-ctr";

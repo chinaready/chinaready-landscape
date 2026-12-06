@@ -312,6 +312,23 @@ if (exists("build/index.html")) {
   );
   assert(index.includes(".cr-visually-hidden"), "build/index.html must carry the Chinaready landscape override CSS rules");
   assert(index.includes("assets/chinaready-landscape-details.js?v=20260720-seo-geo-ctr"), "build/index.html must load the cache-busted Chinaready item detail extension");
+  assert(
+    (index.match(/<link rel="preload" href="\.\/assets\/index-[^"]+\.css" as="style" crossorigin>/g) || []).length === 1,
+    "build/index.html must carry exactly one landscape2 CSS preload (dedupe the landscape2-emitted copy)",
+  );
+  assert(
+    /<head>\s*<meta charset="UTF-8" \/>/.test(index),
+    "<meta charset> must be the first element in <head>",
+  );
+  const indexCssFile = fs.readdirSync(path.join(root, "build/assets")).find((f) => /^index-.*\.css$/.test(f));
+  if (indexCssFile) {
+    const indexCss = read(path.join("build/assets", indexCssFile));
+    const woffAt = indexCss.indexOf('format("woff")');
+    const ttfAt = indexCss.indexOf('format("truetype")');
+    if (woffAt !== -1 && ttfAt !== -1) {
+      assert(woffAt < ttfAt, "Orbitron @font-face must list WOFF before TTF (browsers fetch the first supported src)");
+    }
+  }
   assert(index.includes('<link rel="icon" href="/favicon.ico" sizes="any">'), "build/index.html must declare the ICO favicon with sizes=any");
   assert(index.includes('href="/favicon-48x48.png"'), "build/index.html must declare the 48x48 PNG favicon for Google Search");
   assert(index.includes('href="/favicon-96x96.png"'), "build/index.html must declare the 96x96 PNG favicon for search engines");
@@ -468,6 +485,27 @@ if (exists("build/_redirects")) {
   assert(headers.includes('rel="api-catalog"'), "_headers must advertise api-catalog Link relation on homepage");
   assert(headers.includes("/.well-known/api-catalog"), "_headers must Link to api-catalog");
   assert(headers.includes("/openapi.json"), "_headers must Link to OpenAPI service-desc");
+  assert(headers.includes("max-age=31536000, immutable"), "_headers must serve /assets immutable for a year (LCP cache policy)");
+  assert(headers.includes("s-maxage=86400, max-age=0, must-revalidate"), "_headers must edge-cache HTML for a day while browsers keep revalidating (LCP cache policy)");
+  assert(/\/alternatives\/\*\n\s+Cache-Control: public, s-maxage=86400/.test(headers), "_headers must cover /alternatives/* HTML with the edge-cache policy");
+}
+
+{
+  // LCP: static pages must carry the blocking CSS inline instead of spending an
+  // HTML→CSS round trip on it, and every non-hashed asset ref must be ?v= versioned
+  // because /assets/* is served immutable.
+  const alternativesDir = "build/alternatives";
+  if (exists(alternativesDir)) {
+    const sample = fs.readdirSync(path.join(root, alternativesDir)).find(
+      (file) => file.endsWith(".html") && file !== "index.html",
+    );
+    if (sample) {
+      const altHtml = read(path.join(alternativesDir, sample));
+      assert(altHtml.includes('id="cr-inline-alt-css"'), "alternatives pages must inline the blocking CSS (cr-inline-alt-css)");
+      assert(!altHtml.includes('<link rel="stylesheet" href="/assets/chinaready-'), "alternatives pages must not fetch chinaready CSS on the render path");
+      assert(altHtml.includes("chinaready-alternatives-search.js?v="), "alternatives pages must reference the versioned search script (immutable /assets policy)");
+    }
+  }
 }
 
 {
@@ -574,7 +612,12 @@ if (exists("build/alternatives/index.html")) {
   assert(alternativesIndex.includes('role="contentinfo"'), "alternatives index must use the shared contentinfo footer");
   assert(alternativesIndex.includes("cr-footer-grid"), "alternatives index must reuse the homepage footer grid");
   assert(alternativesIndex.includes("cr-site-header"), "alternatives index must use the shared site header");
-  assert(alternativesIndex.includes("/assets/chinaready-landscape.css"), "alternatives index must load shared landscape CSS");
+  // The shared sheets are inlined (cr-inline-alt-css) to keep them off the fetch
+  // path; linking them externally is the legacy form and still satisfies the intent.
+  assert(
+    alternativesIndex.includes("/assets/chinaready-landscape.css") || alternativesIndex.includes('id="cr-inline-alt-css"'),
+    "alternatives index must inline or link the shared landscape CSS",
+  );
   assert(alternativesIndex.includes("cr-site-search"), "alternatives index must include the shared Guide-style header search");
   assert(alternativesIndex.includes("chinaready-alternatives-search.js"), "alternatives index must load the shared search script");
   assert(alternativesIndex.includes("Type"), "alternatives search must show the Type / to search items affordance");
@@ -591,7 +634,9 @@ if (exists("build/alternatives/index.html")) {
   assert(alternativesIndex.includes("https://chinaready.co/contact/"), "alternatives index Get help must link to /contact/");
   assert(alternativesIndex.includes(">Get help</a>"), "alternatives index must show Get help label");
   assert(!alternativesIndex.includes("cr-site-github"), "alternatives index header must not include GitHub icon control");
-  assert(!alternativesIndex.includes("cr-alt-sticky-cta"), "alternatives index must not show sticky assessment CTA");
+  // Anchored to the class attribute: the inlined stylesheet legitimately contains
+  // .cr-alt-sticky-cta selectors, only markup on the index page is forbidden.
+  assert(!/class="[^"]*cr-alt-sticky-cta/.test(alternativesIndex), "alternatives index must not show sticky assessment CTA");
   const gapCatalog = JSON.parse(read("research/global-services-gap-catalog.json"));
   assert(gapCatalog.services?.length >= 100, "gap catalog must include the taxonomy-relevant unmapped global services");
   assert(alternativesIndex.includes("Dynatrace") || alternativesIndex.includes("BunnyCDN"), "alternatives index must include gap-catalog research services");
