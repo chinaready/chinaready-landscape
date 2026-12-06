@@ -5484,7 +5484,7 @@ const EDITORIAL_OVERRIDES = {
         <h4>Network access and load speed</h4>
         <p>Shopify has no mainland China servers. Combined with cross-border bandwidth and the Great Firewall, mainland shoppers often see slow loads or a storefront that will not open.</p>
         <ul>
-          <li><strong>China acceleration:</strong> third-party China acceleration services such as Chinafy or 21YunBox place relay nodes in mainland China and optimize images, CSS, and JavaScript so latency and stability improve.</li>
+          <li><strong>China acceleration:</strong> third-party China acceleration vendors place relay nodes in mainland China and optimize images, CSS, and JavaScript so latency and stability improve.</li>
           <li><strong>Replace blocked fonts:</strong> the firewall often intercepts Google Fonts requests and stalls the page. Use web-safe fonts or Monotype fonts in the theme instead.</li>
         </ul>
         <h4>Localized payments</h4>
@@ -5532,7 +5532,7 @@ const EDITORIAL_OVERRIDES = {
       {
         question: "What challenges do Shopify merchants face selling to China?",
         answer:
-          "Four jobs dominate: accelerate the storefront (Chinafy, 21YunBox, replace Google Fonts), add Alipay and WeChat Pay, use a domestic channel and logistics stack such as JD Worldwide, and cover ICP filing plus Simplified Chinese / mobile / WeChat-Weibo localization if you keep a China-facing site.",
+          "Four jobs dominate: accelerate the storefront (third-party China acceleration, replacing Google Fonts), add Alipay and WeChat Pay, use a domestic channel and logistics stack such as JD Worldwide, and cover ICP filing plus Simplified Chinese / mobile / WeChat-Weibo localization if you keep a China-facing site.",
       },
       {
         question: "Should Shopify merchants join JD Worldwide first?",
