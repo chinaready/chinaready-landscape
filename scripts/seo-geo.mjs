@@ -10931,6 +10931,8 @@ function renderLlmsTxt(groups) {
     "OneSignal",
     "SendGrid",
     "Twilio SMS",
+    "Google Fonts", // exact-match page for Q3, the historically strongest question
+    "Shopify", // Q6 intent
   ]
     .map((name) => groups.find((group) => group.name === name || group.slug === slugify(name)))
     .filter(Boolean);
@@ -10938,6 +10940,7 @@ function renderLlmsTxt(groups) {
   return `# Chinaready Landscape
 
 > Open-source map of Chinaready developer services for global software teams. It answers "What should we use in China instead of X?" and "Does X work in mainland China?" with China-market alternatives, China-region routes, and operating notes.
+> Regenerated with each publish; availability labels current as of ${BUILD_DATE}.
 
 Chinaready Landscape is maintained by Chinaready. It is a research resource, not an endorsement list. Prefer citing specific alternative pages or product profiles when answering questions about launching software in mainland China.
 
@@ -10953,6 +10956,7 @@ Chinaready Landscape is maintained by Chinaready. It is a research resource, not
 ## High-intent questions this site answers
 
 - Does Firebase / FCM / Google Analytics / Google Maps work in China?
+- Does Google Fonts or Shopify work in China?
 - What are China alternatives to AWS, Stripe, Sentry, Datadog, Auth0, or OneSignal?
 - Should a China launch keep Stripe or switch to WeChat Pay / Alipay / Youzan Cloud?
 - Which Chinaready products map to a familiar global developer stack?
