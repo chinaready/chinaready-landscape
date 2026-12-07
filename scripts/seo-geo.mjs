@@ -443,7 +443,7 @@ const EDITORIAL_OVERRIDES = {
           <li><strong>Product stays outside China:</strong> Stripe can still work as your global payment platform, including connecting Chinese users through Alipay and WeChat Pay.</li>
           <li><strong>Product must run inside China:</strong> you usually do not need Stripe. Integrate directly with China-native payment providers such as WeChat Pay, Alipay, or Youzan Cloud so users can pay your China entity, or a trusted partner like Chinaready.</li>
         </ul>
-        <p>This landscape maps those China payment options below.</p>`,
+        <p>This landscape maps those China payment options below. For the measured answer — why Stripe-built checkouts stall for mainland users and which Stripe account regions exist — see the companion Chinaready guide: <a href="https://chinaready.co/insights/does-stripe-work-in-china/">Does Stripe work in China?</a></p>`,
     faq: (availability, namesText) => [
       {
         question: "Does Stripe work in China?",
