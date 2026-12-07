@@ -520,6 +520,35 @@ if (exists("build/_redirects")) {
   const openapi = JSON.parse(read("build/openapi.json"));
   assert(openapi.openapi && openapi.paths?.["/data/full.json"], "openapi.json must describe public landscape data paths");
   assert(exists("build/auth.md"), "must publish /auth.md");
+}
+
+{
+  // Machine-readable alternatives dataset: the directory-citation surface that
+  // mirrors the /docs/api/ backlink magnet (2026-12 GSC: 31 sites link /docs/api/).
+  const datasetPath = "build/alternatives/index.json";
+  assert(exists(datasetPath), "must publish /alternatives/index.json dataset");
+  const dataset = JSON.parse(read(datasetPath));
+  assert(dataset.serviceCount >= 200, "alternatives dataset must cover the full service map");
+  assert(
+    Array.isArray(dataset.services) && dataset.services.length === dataset.serviceCount,
+    "alternatives dataset services array must match serviceCount",
+  );
+  for (const slug of ["microsoft-authenticator", "sign-in-with-apple", "cloudflare-turnstile"]) {
+    const row = dataset.services.find((service) => service.slug === slug);
+    assert(row, `alternatives dataset must include ${slug}`);
+    assert(row.availabilityInChina && row.availabilityInChina !== "unknown", `alternatives dataset ${slug} must carry an availability label`);
+    assert(
+      typeof row.url === "string" && row.url.startsWith("https://landscape.chinaready.co/alternatives/"),
+      `alternatives dataset ${slug} must cite the canonical page URL`,
+    );
+  }
+  assert(read("build/llms.txt").includes("/alternatives/index.json"), "llms.txt must advertise the machine-readable dataset");
+  assert(read("build/.well-known/api-catalog").includes("alternatives/index.json"), "api-catalog must link the machine-readable dataset");
+  const openapiDataset = JSON.parse(read("build/openapi.json"));
+  assert(openapiDataset.paths?.["/alternatives/index.json"], "openapi.json must document the dataset endpoint");
+}
+
+{
   const authMd = read("build/auth.md");
   assert(/^#\s*auth\.md\b/m.test(authMd), "auth.md must use an Auth.md H1 heading");
   assert(authMd.includes("agentic registration"), "auth.md must describe agentic registration");

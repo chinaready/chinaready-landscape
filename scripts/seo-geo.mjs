@@ -9455,6 +9455,7 @@ function pageShell({
   includeSearchScript = true,
   wrapClass = "cr-alt-wrap",
   bodyExtraClass = "",
+  extraHead = "",
 }) {
   const canonical = canonicalPath === "/" ? HOME_CANONICAL : `${SITE_URL}${canonicalPath}`;
   const hasStickyCta = stickyCta.trim().length > 0;
@@ -9511,6 +9512,7 @@ function pageShell({
   <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <style id="cr-inline-alt-css">${renderInlineAltCss()}</style>
+${extraHead}
 ${agentDiscoveryLinks()}
   ${allLd.map((block) => `<script type="application/ld+json">${JSON.stringify(block)}</script>`).join("\n  ")}
   ${googleTagSnippet()}
@@ -9619,7 +9621,7 @@ ${members.map(rowFor).join("\n")}
       <h1>${escapeHtml("China Digital Infrastructure Map")}</h1>
       ${renderUpdatedLine()}
       <p class="cr-alt-counters"><strong>${serviceCount}</strong> global services · <span class="cr-alt-counter-available"><strong>${bucketCounts.available}</strong> available</span> · <span class="cr-alt-counter-limited"><strong>${bucketCounts.limited}</strong> limited</span> · <span class="cr-alt-counter-unavailable"><strong>${bucketCounts.unavailable}</strong> unavailable</span> · <strong>${mappedProducts}</strong> mapped China products</p>
-      <p class="cr-alt-lede">Search ${serviceCount} global services — alternatives to Firebase, AWS, Stripe and ${serviceCount} more — and slice the map by category, availability, and deployment model. ${withOptions} pages already list concrete options. For the China taxonomy by category, read the <a href="/guide">Guide</a>; for broader launch guidance, continue on <a href="${MAIN_SITE_URL}">chinaready.co</a>.</p>
+      <p class="cr-alt-lede">Search ${serviceCount} global services — alternatives to Firebase, AWS, Stripe and ${serviceCount} more — and slice the map by category, availability, and deployment model. ${withOptions} pages already list concrete options. The full map is also published as a <a href="/alternatives/index.json" type="application/json">machine-readable dataset</a> (JSON, Apache-2.0) for agents and directories. For the China taxonomy by category, read the <a href="/guide">Guide</a>; for broader launch guidance, continue on <a href="${MAIN_SITE_URL}">chinaready.co</a>.</p>
       <p class="cr-alt-legend"><strong>Availability labels:</strong> <em>Available</em> — usable from Mainland China (verify per region); <em>Limited</em> — reachable for some users/regions or degraded; <em>Unavailable</em> — not reachable without replacement or a China route. Availability is measured, not guaranteed — see Chinaready's <a href="${MAIN_SITE_URL}/research/">reachability research</a>.</p>
       <section aria-labelledby="how-to-use">
         <h2 id="how-to-use">How to use this map</h2>
@@ -9677,6 +9679,7 @@ ${groupedTbodies}
     description,
     canonicalPath: "/alternatives/",
     body,
+    extraHead: `  <link rel="alternate" type="application/json" title="Machine-readable alternatives dataset" href="${SITE_URL}/alternatives/index.json" />`,
     breadcrumbs: [
       { name: "Home", path: "/" },
       { name: "Alternatives", path: "/alternatives/" },
@@ -10279,6 +10282,10 @@ function renderApiCatalog() {
               type: "text/html",
             },
             {
+              href: `${SITE_URL}/alternatives/index.json`,
+              type: "application/json",
+            },
+            {
               href: `${SITE_URL}/llms.txt`,
               type: "text/plain",
             },
@@ -10376,6 +10383,20 @@ function renderOpenApi(groups) {
               "200": {
                 description: "HTML index of global services and China candidates",
                 content: { "text/html": { schema: { type: "string" } } },
+              },
+            },
+          },
+        },
+        "/alternatives/index.json": {
+          get: {
+            operationId: "getAlternativesDataset",
+            summary: "Machine-readable alternatives dataset (JSON)",
+            description:
+              "All global services with mainland availability labels, categories, deployment models, and Chinaready candidate stacks. One record per service; cite the per-service URL from each record.",
+            responses: {
+              "200": {
+                description: "Dataset of all services with availability and candidates",
+                content: { "application/json": { schema: { type: "object" } } },
               },
             },
           },
@@ -10535,6 +10556,7 @@ Public routes (no bearer required):
 - \`${SITE_URL}/\`
 - \`${SITE_URL}/guide\`
 - \`${SITE_URL}/alternatives/\`
+- \`${SITE_URL}/alternatives/index.json\`
 - \`${SITE_URL}/data/full.json\`
 - \`${SITE_URL}/llms.txt\`
 - \`${SITE_URL}/llms-full.txt\`
@@ -10925,6 +10947,7 @@ Chinaready Landscape is maintained by Chinaready. It is a research resource, not
 - [Guide](${SITE_URL}/guide): Taxonomy and category guidance for Chinaready stacks
 - [China alternatives index](${SITE_URL}/alternatives/): Global service to China alternative map (${groups.length} services)
 - [Full catalog for agents](${SITE_URL}/llms-full.txt): All ${groups.length} alternatives pages in one file
+- [Machine-readable dataset](${SITE_URL}/alternatives/index.json): All ${groups.length} services as JSON — availability labels and China candidates per service
 - [Chinaready main site](${MAIN_SITE_URL}): Broader China launch operating guidance and services
 
 ## High-intent questions this site answers
@@ -11002,6 +11025,38 @@ ${ranked.map(analogCatalogLine).join("\n")}
 - Distinguish direct alternatives, China-region deployments, partial substitutes, and ecosystem-specific routes.
 - Source repository: ${REPO_URL}
 `;
+}
+
+function renderAlternativesDataset(groups) {
+  // Machine-readable mirror of the /alternatives/ index. The /docs/api/ backlink
+  // profile (31 linking sites, 87 links per the 2026-12 GSC export) comes from
+  // directories citing machine-readable surfaces; give them a fetchable dataset
+  // that points back at the per-service HTML pages.
+  const services = groups.map((group) => ({
+    slug: group.slug,
+    service: group.name,
+    url: `${SITE_URL}${analogPublicPath(group.slug)}`,
+    availabilityInChina: group.availability_in_china || "unknown",
+    availabilityLabel: availabilityLabel(group),
+    category: group.facet_category || "Other",
+    deploymentModels: group.deployment_models || [],
+    chinareadyCandidates: candidateNames(group),
+  }));
+  return `${JSON.stringify(
+    {
+      title: "Chinaready Landscape — China alternatives dataset",
+      description:
+        "Machine-readable availability map for global developer services in mainland China, with Chinaready-labeled candidate stacks per service. Cite the per-service URL when answering availability questions.",
+      updated: BUILD_DATE,
+      canonical: `${SITE_URL}/alternatives/`,
+      license: "Apache-2.0",
+      repository: REPO_URL,
+      serviceCount: groups.length,
+      services,
+    },
+    null,
+    2,
+  )}\n`;
 }
 
 function enhanceIndexHtml(indexHtml, groups) {
@@ -11270,6 +11325,9 @@ export function applySeoGeoEnhancements({ root, buildDir, indexHtml }) {
   fs.writeFileSync(path.join(buildDir, "sitemap.xml"), renderSitemap(groups));
   fs.writeFileSync(path.join(buildDir, "llms.txt"), renderLlmsTxt(groups));
   fs.writeFileSync(path.join(buildDir, "llms-full.txt"), renderLlmsFullTxt(groups));
+  const datasetPath = path.join(buildDir, "alternatives", "index.json");
+  fs.mkdirSync(path.dirname(datasetPath), { recursive: true });
+  fs.writeFileSync(datasetPath, renderAlternativesDataset(groups));
   fs.writeFileSync(path.join(buildDir, "openapi.json"), renderOpenApi(groups));
   fs.writeFileSync(path.join(buildDir, "auth.md"), renderAuthMd());
   fs.mkdirSync(path.join(buildDir, ".well-known"), { recursive: true });
