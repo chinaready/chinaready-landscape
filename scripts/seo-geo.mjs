@@ -10158,6 +10158,33 @@ function renderCloudflareRedirects() {
 /alternatives/castos.html /alternatives/buzzsprout 301
 /alternatives/callkit /alternatives/agora 301
 /alternatives/callkit.html /alternatives/agora 301
+# Retired Global analog pages enumerated from git history (pre-2026-07 removals),
+# still hitting 404 from stale external links per GSC. Products with a live page
+# fold into it; the rest fold into the /alternatives/ explorer index.
+/alternatives/amazon-web-services /alternatives/aws 301
+/alternatives/amazon-web-services.html /alternatives/aws 301
+/alternatives/cohere-rerank /alternatives/cohere 301
+/alternatives/cohere-rerank.html /alternatives/cohere 301
+/alternatives/flutter /alternatives/ 301
+/alternatives/flutter.html /alternatives/ 301
+/alternatives/grpc /alternatives/ 301
+/alternatives/grpc.html /alternatives/ 301
+/alternatives/ionic /alternatives/ 301
+/alternatives/ionic.html /alternatives/ 301
+/alternatives/react-native /alternatives/ 301
+/alternatives/react-native.html /alternatives/ 301
+/alternatives/vmware-vsphere /alternatives/ 301
+/alternatives/vmware-vsphere.html /alternatives/ 301
+/alternatives/apple-in-app-purchase /alternatives/ 301
+/alternatives/apple-in-app-purchase.html /alternatives/ 301
+/alternatives/google-play-billing /alternatives/ 301
+/alternatives/google-play-billing.html /alternatives/ 301
+/alternatives/pangle-ads /alternatives/ 301
+/alternatives/pangle-ads.html /alternatives/ 301
+/alternatives/revenuecat /alternatives/ 301
+/alternatives/revenuecat.html /alternatives/ 301
+/alternatives/sentence-bert /alternatives/ 301
+/alternatives/sentence-bert.html /alternatives/ 301
 `;
 }
 
